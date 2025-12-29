@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Traversée 25-26 - MIRES-VIE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --violet-clair: #5b0586c4;
+            --violet-sombre: #6e0f94;
+            --blanc: #ffffff;
+            --fond-leger: #f4f0f7;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--fond-leger);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Arrière-plan SVG */
+        .background-flowers {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 450px;
+            background: var(--blanc);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(106, 76, 147, 0.15);
+            text-align: center;
+            border: 1px solid var(--violet-clair);
+            position: relative;
+            z-index: 1;
+        }
+
+        h1 { color: var(--violet-sombre); font-size: 1.5rem; margin-bottom: 10px; }
+        p { font-size: 0.9rem; color: #530753; margin-bottom: 25px; }
+
+        .form-group { text-align: left; margin-bottom: 15px; }
+        label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--violet-sombre); margin-bottom: 5px; }
+        
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 13px;
+            font-family: inherit;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        input:focus { border-color: var(--violet-sombre); }
+
+        button {
+            background-color: var(--violet-sombre);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        button:hover { background-color: #4a046d; transform: translateY(-2px); }
+
+        #page-tirage, #page-verset { display: none; }
+
+        .verset-card {
+            background-color: var(--violet-clair);
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 20px;
+            color: white;
+            animation: fadeIn 0.8s ease-in;
+        }
+
+        
+        .verset-texte { font-style: italic; font-size: 1.1rem; line-height: 1.6; margin-bottom: 15px; }
+        .verset-ref { font-weight: 600; display: block; border-top: 1px solid rgba(255,255,255,0.3); pt: 10px; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+    </style>
+</head>
+<body>
+
+    <div class="background-flowers">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+            <circle cx="80" cy="80" r="30" fill="#e0d1f7"/>
+            <circle cx="400" cy="300" r="35" fill="#e0d1f7"/>
+            <circle cx="700" cy="520" r="40" fill="#e0d1f7"/>
+        </svg>
+    </div>
+
+    <div id="page-info" class="container">
+        <h1>Bienvenue à LA MIRES-VIE</h1>
+        <p>Entrez vos informations pour recevoir votre parole pour 2026</p>
+        <div class="form-group">
+            <label>Nom & Prénoms</label>
+            <input type="text" id="nom" placeholder="Votre nom complet">
+        </div>
+        <div class="form-group">
+            <label>Numéro de téléphone</label>
+            <input type="tel" id="tel" placeholder="00 00 00 00 00">
+        </div>
+        <button onclick="allerAuTirage()">Continuer</button>
+    </div>
+
+    <div id="page-tirage" class="container">
+        <h1 id="bienvenue-text"></h1>
+        <p>Prêt à découvrir ce que Dieu a prévu pour vous en 2026 ?</p>
+        <button onclick="tirerVerset()">🌿 Tirer mon verset au sort</button>
+    </div>
+
+    <div id="page-verset" class="container">
+        <h1>Votre Année 2026</h1>
+        <div class="verset-card">
+            <div id="verset-display" class="verset-texte"></div>
+            <div id="reference-display" class="verset-ref"></div>
+        </div>
+        <button onclick="location.reload()" style="background: none; color: var(--violet-sombre); border: 1px solid var(--violet-sombre); margin-top: 20px;">RETOUR</button>
+    </div>
+
+    <script>
+        const versets = [
+{ texte: "Vous, au contraire, vous êtes une race élue, un sacerdoce royal, une nation sainte, un peuple acquis, afin que vous annonciez les vertus de celui qui vous a appelés des ténèbres à son admirable lumière.", ref: "1 PIERRE 2:9" },
+{ texte: "Approchez-vous de Dieu, et il s’approchera de vous. Nettoyez vos mains, pécheurs; purifiez vos cœurs, hommes irrésolus.", ref: "JACQUES 4:8" },
+{ texte: "Je parle à la manière des hommes, à cause de la faiblesse de votre chair: de même donc que vous avez livré vos membres comme esclaves à l’impureté et à l’iniquité pour arriver à l’iniquité, ainsi maintenant livrez vos membres comme esclaves à la justice pour arriver à la sainteté.", ref: "ROMAINS 6:19" },
+{ texte: "Ayant donc ces promesses, bien-aimés, purifions-nous de toute souillure de la chair et de l’esprit, en achevant notre sanctification dans la crainte de Dieu.", ref: "2 CORINTHIENS 7:1" },
+{ texte: "De même, vous qui êtes jeunes, soyez soumis aux anciens. Et vous tous, revêtez-vous d’humilité dans vos rapports mutuels; car Dieu résiste aux orgueilleux, mais il fait grâce aux humbles.", ref: "1 PIERRE 5:5" },
+{ texte: "Que l’Éternel te bénisse, et qu’il te garde! Que l’Éternel fasse luire sa face sur toi, et qu’il t’accorde sa grâce! Que l’Éternel tourne sa face vers toi, et qu’il te donne la paix!", ref: "NOMBRES 6:24-26" },
+{ texte: "Et Dieu peut vous combler de toutes sortes de grâces, afin que, possédant toujours de quoi satisfaire à tous vos besoins, vous ayez en abondance pour toute bonne œuvre.", ref: "2 CORINTHIENS 9:8" },
+{ texte: "C’est la bénédiction de l’Éternel qui enrichit, Et il ne la fait suivre d’aucun chagrin.", ref: "PROVERBES 10:22" },
+{ texte: "Car il est attesté: Tu es sacrificateur pour toujours, Selon l’ordre de Melchisédek.", ref: "HEBREUX 7:17" },
+{ texte: "Ce que Dieu veut, c’est votre sanctification; c’est que vous vous absteniez de l’impudicité; c’est que chacun de vous sache posséder son corps dans la sainteté et l’honnêteté.", ref: "1 THESSALONICIENS 4:3-4" },
+{ texte: "Recherchez la paix avec tous, et la sanctification, sans laquelle personne ne verra le Seigneur.", ref: "HEBREUX 12:14" },
+{ texte: "Faites toutes choses sans murmures ni hésitations, afin que vous soyez irréprochables et purs, des enfants de Dieu irrépréhensibles au milieu d’une génération perverse et corrompue, parmi laquelle vous brillez comme des flambeaux dans le monde.", ref: "PHILIPPIENS 2:14-15" },
+{ texte: "Ce que Dieu veut, c’est votre sanctification; c’est que vous vous absteniez de l’impudicité.", ref: "1 THESSALONICIENS 4:3" },
+{ texte: "Si donc quelqu’un se conserve pur, en se séparant des vases d’usage vil, il sera un vase d’honneur, sanctifié, utile à son maître, propre à toute bonne œuvre.", ref: "2 TIMOTHÉE 2:21" },
+{ texte: "Heureux ceux qui gardent ses préceptes, Qui le cherchent de tout leur cœur, Qui ne commettent point d’iniquité, Et qui marchent dans ses voies!", ref: "PSAUME 119:2-3" },
+{ texte: "Mais, puisque celui qui vous a appelés est saint, vous aussi soyez saints dans toute votre conduite, selon qu’il est écrit: Vous serez saints, car je suis saint.", ref: "1 PIERRE 1:15-16" },
+{ texte: "Car Dieu ne nous a pas appelés à l’impureté, mais à la sanctification.", ref: "1 THESSALONICIENS 4:7" },
+{ texte: "J’ai été fort réjoui de trouver quelques-uns de tes enfants qui marchent dans la vérité, selon le commandement que nous avons reçu du Père.", ref: "3 JEAN 1:3-4" },
+{ texte: "Heureux ceux qui procurent la paix, car ils seront appelés fils de Dieu!", ref: "MATTHIEU 5:9" },
+{ texte: "Que le Dieu de paix vous sanctifie lui-même tout entiers, et que tout votre être, l’esprit, l’âme et le corps, soit conservé irrépréhensible, lors de l’avènement de notre Seigneur Jésus-Christ! Celui qui vous a appelés est fidèle, et c’est lui qui le fera.", ref: "1 THESSALONICIENS 5:23-24" },
+{ texte: "Bien-aimés, je vous exhorte, comme étrangers et voyageurs sur la terre, à vous abstenir des convoitises charnelles qui font la guerre à l’âme. Ayez au milieu des païens une bonne conduite, afin que, là même où ils vous calomnient comme si vous étiez des malfaiteurs, ils remarquent vos bonnes œuvres, et glorifient Dieu au jour où il les visitera.", ref: "1 PIERRE 2:11-12" },
+{ texte: "Humiliez-vous donc sous la puissante main de Dieu, afin qu’il vous élève au temps convenable; et déchargez-vous sur lui de tous vos soucis, car lui-même prend soin de vous.", ref: "1 PIERRE 5:6-7" },
+{ texte: "Que la paix de Christ, à laquelle vous avez été appelés pour former un seul corps, règne dans vos cœurs. Et soyez reconnaissants.", ref: "COLOSSIENS 3:15" },
+{ texte: "Sachez-le: celui qui sème peu moissonnera peu, et celui qui sème abondamment moissonnera abondamment.", ref: "2 CORINTHIENS 9:6" },
+{ texte: "Je sais déjà que l’Éternel sauve son oint; il l’exaucera des cieux, de sa sainte demeure, par le secours puissant de sa droite.", ref: "PSAUME 20:6" },
+{ texte: "Nous chanterons avec joie ton salut, nous lèverons nos bannières au nom de notre Dieu: l’Éternel exaucera tous tes vœux.", ref: "PSAUME 20:5" },
+{ texte: "Recommande à l’Éternel tes œuvres, et tes projets réussiront.", ref: "PROVERBES 16:3" },
+{ texte: "Garde-toi d’avoir un regard sans pitié pour ton frère indigent, et de lui refuser ton secours. Donne-lui, et que ton cœur ne lui donne point à regret; car, à cause de cela, l’Éternel, ton Dieu, te bénira dans toutes tes œuvres et dans tout ce à quoi tu mettras la main.", ref: "DEUTÉRONOME 15:9-10" },
+{ texte: "Que la grâce de l’Éternel, notre Dieu, soit sur nous! Affermis l’ouvrage de nos mains, Oui, affermis l’ouvrage de nos mains!", ref: "PSAUME 90:17" },
+{ texte: "Heureux tout homme qui craint l’Éternel, qui marche dans ses voies! Tu jouis alors du travail de tes mains, tu es heureux, tu prospères.", ref: "PSAUME 128:1-2" },
+{ texte: "L’Éternel fera de toi la tête et non la queue; tu seras toujours en haut, et tu ne seras jamais en bas, lorsque tu obéiras aux commandements de l’Éternel, ton Dieu.", ref: "DEUTÉRONOME 28:13" },
+{ texte: "Tout ce que vous faites, faites-le de bon cœur, comme pour le Seigneur et non pour des hommes, sachant que vous recevrez du Seigneur l’héritage pour récompense. Servez Christ, le Seigneur.", ref: "COLOSSIENS 3:23-24" },
+{ texte: "L’Éternel te comblera de biens, en multipliant le fruit de tes entrailles, le fruit de tes troupeaux et le fruit de ton sol, dans le pays que l’Éternel a juré à tes pères de te donner.", ref: "DEUTÉRONOME 28:11-12" },
+{ texte: "Travaillez, non pour la nourriture qui périt, mais pour celle qui subsiste jusque dans la vie éternelle, et que le Fils de l’homme vous donnera; car c’est lui que le Père, Dieu, a marqué de son sceau.", ref: "JEAN 6:27" },
+{ texte: "Car l’Éternel, ton Dieu, te bénira comme il te l’a dit; tu prêteras à beaucoup de nations, et tu n’emprunteras point; tu domineras sur beaucoup de nations, et elles ne domineront point sur toi.", ref: "DEUTÉRONOME 15:6" },
+{ texte: "Apportez à la maison du trésor toutes les dîmes, afin qu’il y ait de la nourriture dans ma maison; mettez-moi de la sorte à l’épreuve, dit l’Éternel des armées. Et vous verrez si je n’ouvre pas pour vous les écluses des cieux, si je ne répands pas sur vous la bénédiction en abondance. Pour vous je menacerai celui qui dévore, et il ne vous détruira plus les fruits de la terre, et la vigne ne sera plus stérile dans vos campagnes, dit l’Éternel des armées.", ref: "MALACHIE 3:10-11" },
+{ texte: "L’Éternel t’établira pour lui un peuple saint, comme il te l’a juré, si tu observes les commandements de l’Éternel, ton Dieu, et si tu marches dans ses voies. Tous les peuples verront que tu es appelé du nom de l’Éternel, et ils te craindront.", ref: "DEUTÉRONOME 28:9-10" },
+{ texte: "Jésus, connaissant leurs pensées, dit: Pourquoi avez-vous de mauvaises pensées dans vos cœurs?", ref: "MATTHIEU 9:4" },
+{ texte: "Heureux les miséricordieux, car ils obtiendront miséricorde!", ref: "MATTHIEU 5:7" },
+{ texte: "Il s’assiéra, fondra et purifiera l’argent; il purifiera les fils de Lévi, il les épurera comme l’or et comme l’argent, et ils présenteront à l’Éternel des offrandes avec justice.", ref: "MALACHIE 3:3" },
+{ texte: "Il t’aimera, il te bénira et te multipliera; il bénira le fruit de tes entrailles et le fruit de ton sol, ton blé, ton vin et ton huile, le produit de tes troupeaux, dans le pays qu’il a juré à tes pères de te donner. Tu seras béni plus que tous les peuples; il n’y aura chez toi ni homme ni femme stérile, ni chez tes troupeaux.", ref: "DEUTÉRONOME 7:13-14" },
+{ texte: "Mais celui qui aura plongé les regards dans la loi parfaite, la loi de la liberté, et qui aura persévéré, n’étant pas un auditeur oublieux, mais se mettant à l’œuvre, celui-là sera heureux dans son activité.", ref: "JACQUES 1:25" },
+{ texte: "Je serai pour elle une muraille de feu tout autour, dit l’Éternel, et je serai sa gloire au milieu d’elle.", ref: "ZACHARIE 2:5" },
+{ texte: "Approchons-nous donc avec assurance du trône de la grâce, afin d’obtenir miséricorde et de trouver grâce, pour être secourus dans nos besoins.", ref: "HEBREUX 4:16" },
+{ texte: "De la poussière il relève le pauvre, du fumier il relève l’indigent, pour les faire asseoir avec les grands. Il leur donne en partage un siège d’honneur; car à l’Éternel appartiennent les colonnes de la terre, et c’est sur elles qu’il a posé le monde.", ref: "1 SAMUEL 2:8" },
+{ texte: "L’Éternel te comblera de biens, en multipliant le fruit de tes entrailles, le fruit de tes troupeaux et le fruit de ton sol, dans le pays que l’Éternel a juré à tes pères de te donner.", ref: "DEUTÉRONOME 28:11" },
+{ texte: "Heureux ceux qui ont le cœur pur, car ils verront Dieu! Heureux ceux qui procurent la paix, car ils seront appelés fils de Dieu!", ref: "MATTHIEU 5:8-9" },
+{ texte: "Si vous marchez selon mes lois, si vous observez mes commandements et les mettez en pratique, je vous donnerai les pluies en leur saison; la terre donnera ses produits, et les arbres des champs donneront leurs fruits.", ref: "LÉVITIQUE 26:3-4" },
+{ texte: "Je mettrai la paix dans le pays, et vous vous coucherez, et personne ne vous troublera; je ferai disparaître du pays les bêtes féroces, et l’épée ne passera point par votre pays. Vous poursuivrez vos ennemis, et ils tomberont devant vous par l’épée.", ref: "LÉVITIQUE 26:6-7" },
+{ texte: "Soyez bons les uns envers les autres, compatissants; vous pardonnant réciproquement, comme Dieu vous a pardonné en Christ.", ref: "ÉPHÉSIENS 4:32" },
+{ texte: "Car je te rétablirai et je te guérirai de tes blessures, dit l’Éternel.", ref: "JÉRÉMIE 30:17" },
+{ texte: "Au lieu de votre opprobre, vous aurez une double portion; au lieu de l’ignominie, vous serez dans l’allégresse de votre partage: ainsi vous posséderez deux fois plus dans votre pays, et vous aurez une joie éternelle.", ref: "ESAÏE 61:7" },
+{ texte: "Vous, au contraire, vous êtes une race élue, un sacerdoce royal, une nation sainte, un peuple acquis, afin que vous annonciez les vertus de celui qui vous a appelés des ténèbres à son admirable lumière.", ref: "1 PIERRE 2:9" },
+{ texte: "Voici, Dieu est ma délivrance, je serai plein de confiance, et je ne craindrai rien; car l’Éternel, l’Éternel est ma force et le sujet de mes louanges; c’est lui qui m’a sauvé.", ref: "ESAÏE 12:2" },
+{ texte: "Vous puiserez de l’eau avec joie aux sources du salut.", ref: "ESAÏE 12:3" },
+{ texte: "Heureux l’homme qui ne marche pas selon le conseil des méchants, qui ne s’arrête pas sur la voie des pécheurs, et qui ne s’assied pas en compagnie des moqueurs, mais qui trouve son plaisir dans la loi de l’Éternel, et qui la médite jour et nuit! Il est comme un arbre planté près d’un courant d’eau, qui donne son fruit en sa saison, et dont le feuillage ne se flétrit point: tout ce qu’il fait réussit.", ref: "PSAUME 1:1-3" },
+{ texte: "Il rend mes pieds semblables à ceux des biches, et il me place sur mes hauteurs; il exerce mes mains au combat, et mes bras tendent l’arc d’airain.", ref: "PSAUME 18:33-34" },
+{ texte: "Je me souviens de Dieu, et je gémis; je médite, et mon esprit est abattu.", ref: "PSAUME 77:3-4" },
+{ texte: "C’est moi, moi qui efface tes transgressions pour l’amour de moi, et je ne me souviendrai plus de tes péchés.", ref: "ESAÏE 43:25" },
+{ texte: "Vous saurez que je suis l’Éternel, quand j’agirai ainsi à cause de mon nom, et non selon vos mauvaises actions.", ref: "ÉZÉCHIEL 20:44" },
+{ texte: "Vous saurez que je suis l’Éternel, quand j’agirai ainsi à cause de mon nom, et non selon vos mauvaises actions.", ref: "ÉZÉCHIEL 20:44" },
+{ texte: "Je rendrai sa postérité éternelle, et son trône comme les jours des cieux. Si ses fils abandonnent ma loi et ne marchent pas selon mes ordonnances...", ref: "PSAUME 89:29-30" },
+{ texte: "Tu lui as donné la domination sur les œuvres de tes mains, tu as tout mis sous ses pieds.", ref: "PSAUME 8:7" },
+{ texte: "La gloire de cette dernière maison sera plus grande que celle de la première, dit l’Éternel des armées; et c’est dans ce lieu que je donnerai la paix, dit l’Éternel des armées.", ref: "AGGÉE 2:9" },
+{ texte: "Vous servirez l’Éternel, votre Dieu, et il bénira votre pain et vos eaux, et j’éloignerai la maladie du milieu de toi.", ref: "EXODE 23:25" },
+{ texte: "Je te prescris aujourd’hui d’aimer l’Éternel, ton Dieu, de marcher dans ses voies, d’observer ses commandements, ses lois et ses ordonnances, afin que tu vives et que tu multiplies, et que l’Éternel, ton Dieu, te bénisse dans le pays dont tu vas entrer en possession.", ref: "DEUTÉRONOME 30:16" },
+{ texte: "Le salut est auprès de l’Éternel: que ta bénédiction soit sur ton peuple!", ref: "PSAUME 3:8" },
+{ texte: "L’Éternel est mon berger: je ne manquerai de rien. Il me fait reposer dans de verts pâturages, il me dirige près des eaux paisibles.", ref: "PSAUME 23:1-2" },
+{ texte: "Tu les caches dans le secret de ta face, loin des complots des hommes; tu les mets à couvert dans ta tente, loin des langues qui les attaquent. Béni soit l’Éternel! Car il a signalé sa grâce envers moi, comme une ville forte.", ref: "PSAUME 31:20-21" },
+{ texte: "Mais le fruit de l’Esprit, c’est l’amour, la joie, la paix, la patience, la bonté, la bénignité, la fidélité, la douceur, la tempérance; la loi n’est pas contre ces choses.", ref: "GALATES 5:22-23" },
+{ texte: "Si tu obéis à la voix de l’Éternel, ton Dieu, en observant et en mettant en pratique tous ses commandements que je te prescris aujourd’hui, l’Éternel, ton Dieu, t’élèvera au-dessus de toutes les nations de la terre.", ref: "DEUTÉRONOME 28:1" },
+{ texte: "Heureux ceux qui ont faim et soif de la justice, car ils seront rassasiés!", ref: "MATTHIEU 5:6" },
+{ texte: "C’est la bénédiction de l’Éternel qui enrichit, Et il ne la fait suivre d’aucun chagrin.", ref: "PROVERBES 10:22" },
+{ texte: "Que des peuples te soient soumis, et que des nations se prosternent devant toi! Sois le maître de tes frères, et que les fils de ta mère se prosternent devant toi! Maudit soit quiconque te maudira, et béni soit quiconque te bénira.", ref: "GENÈSE 27:29" },
+{ texte: "Je bénirai ceux qui te béniront, et je maudirai ceux qui te maudiront; et toutes les familles de la terre seront bénies en toi.", ref: "GENÈSE 12:3" },
+{ texte: "Autant l’orient est éloigné de l’occident, autant il éloigne de nous nos transgressions.", ref: "PSAUME 103:12" },
+{ texte: "Voici, c’est pour ma paix que j’ai eu une grande amertume; mais tu as aimé mon âme, tu l’as retirée de la fosse de la destruction, car tu as jeté derrière toi tous mes péchés.", ref: "ESAÏE 38:17" },
+{ texte: "Béni soit l’homme qui se confie dans l’Éternel, et dont l’Éternel est l’espérance! Il est comme un arbre planté près des eaux, et qui étend ses racines vers le courant; il n’aperçoit point la chaleur quand elle vient, et son feuillage reste vert; dans l’année de la sécheresse, il n’a point de crainte, et il ne cesse de porter du fruit.", ref: "JÉRÉMIE 17:7-8" },
+{ texte: "Certainement tu ne mourras pas, mais tu pleureras; tu pleureras sans cesse. Tu seras favorable à Sion, tu lui feras grâce; car c’est le temps d’avoir pitié d’elle, le temps fixé est arrivé.", ref: "ESAÏE 30:19" },
+{ texte: "Je te rendrai pour ce peuple une forte muraille d’airain; ils te feront la guerre, mais ils ne pourront pas te vaincre; car je suis avec toi pour te sauver et pour te délivrer, dit l’Éternel.", ref: "JÉRÉMIE 15:20" },
+{ texte: "Et mon Dieu pourvoira à tous vos besoins selon sa richesse, avec gloire, en Jésus-Christ.", ref: "PHILIPPIENS 4:19" },
+{ texte: "Car je connais les projets que j’ai formés sur vous, dit l’Éternel, projets de paix et non de malheur, afin de vous donner un avenir et de l’espérance.", ref: "JÉRÉMIE 29:11" },
+{ texte: "Et mon Dieu pourvoira à tous vos besoins selon sa richesse, avec gloire, en Jésus-Christ.", ref: "PHILIPPIENS 4:19" },
+{ texte: "Mais si ton cœur se détourne, si tu n’écoutes point, si tu te laisses entraîner à te prosterner devant d’autres dieux et à les servir, je vous déclare aujourd’hui que vous périrez, que vous ne prolongerez pas vos jours dans le pays dont vous allez entrer en possession, après avoir passé le Jourdain.", ref: "DEUTÉRONOME 30:17-18" },
+{ texte: "Craignez l’Éternel, vous ses saints! Car rien ne manque à ceux qui le craignent.", ref: "PSAUME 34:9" },
+{ texte: "Tes portes seront toujours ouvertes, elles ne se fermeront ni jour ni nuit, afin qu’on y apporte les trésors des nations et leurs rois conduits en triomphe.", ref: "ESAÏE 60:11" },
+{ texte: "Voici, je lui donnerai la guérison et la santé, je les guérirai et je leur révélerai une abondance de paix et de vérité.", ref: "JÉRÉMIE 33:6" },
+{ texte: "Mais pour vous qui craignez mon nom, se lèvera le soleil de la justice, et la guérison sera sous ses ailes; vous sortirez, et vous sauterez comme des veaux de l’étable. Vous foulerez les méchants, car ils seront comme de la cendre sous la plante de vos pieds, en ce jour que je prépare, dit l’Éternel des armées.", ref: "MALACHIE 4:2-3" },
+{ texte: "L’Éternel rétablit Job dans son premier état, quand il eut prié pour ses amis; et l’Éternel lui accorda le double de tout ce qu’il avait possédé.", ref: "JOB 42:10" },
+{ texte: "Je les purifierai de toutes les iniquités qu’ils ont commises contre moi, je leur pardonnerai toutes les iniquités par lesquelles ils m’ont offensé et se sont révoltés contre moi. Elle sera pour moi un sujet de joie, de gloire et de louange parmi toutes les nations de la terre, qui apprendront tout le bien que je leur ferai; elles seront étonnées et émues de tout le bonheur et de toute la prospérité que je leur accorderai.", ref: "JÉRÉMIE 33:8-9" },
+{ texte: "Voici, les jours viennent, dit l’Éternel, où j’accomplirai la bonne parole que j’ai dite sur la maison d’Israël et sur la maison de Juda.", ref: "JÉRÉMIE 33:14" },
+{ texte: "Ainsi parle l’Éternel des armées, le Dieu d’Israël: Corrigez vos voies et vos œuvres, et je vous laisserai habiter dans ce lieu.", ref: "JÉRÉMIE 7:3" },
+{ texte: "Pourquoi donc ce peuple de Jérusalem s’abandonne-t-il à une rébellion constante? Ils s’attachent à la tromperie, ils refusent de se convertir. J’ai prêté attention et j’ai écouté: ils ne parlent pas comme ils devraient; aucun ne se repent de sa méchanceté, disant: Qu’ai-je fait? Tous reprennent leur course comme un cheval qui se précipite au combat. Même la cigogne connaît dans les cieux sa saison; la tourterelle, l’hirondelle et la grue observent le temps de leur arrivée; mais mon peuple ne connaît pas la loi de l’Éternel.", ref: "JÉRÉMIE 8:5-7" },
+{ texte: "Et si je parle à une nation, et que cette nation fasse ce qui est mal à mes yeux, n’écoutant pas ma voix, je me repentirai du bien que j’avais voulu lui faire. Et si je parle à une nation, et qu’elle fasse ce qui est bien à mes yeux, en écoutant ma voix, je me repentirai du mal que j’avais voulu lui faire.", ref: "JÉRÉMIE 18:9-10" },
+{ texte: "L’Éternel a été ému de jalousie pour son pays, et il a eu pitié de son peuple. L’Éternel a répondu, il a dit à son peuple: Voici, je vous envoie du blé, du vin et de l’huile, et vous en serez rassasiés; et je ne vous livrerai plus à l’opprobre parmi les nations.", ref: "JOËL 2:18-19" },
+{ texte: "J’éloignerai de vous l’ennemi qui vient du nord, je le chasserai vers une terre aride et déserte, sa face vers la mer orientale, et son dos vers la mer occidentale; son infection se répandra, et sa puanteur s’élèvera, parce qu’il s’est élevé à de grandes choses.", ref: "JOËL 2:20" },
+{ texte: "Et vous, enfants de Sion, soyez dans l’allégresse et réjouissez-vous en l’Éternel, votre Dieu; car il vous donnera la pluie en son temps, il vous enverra la pluie de la première et de l’arrière-saison, comme autrefois. Les greniers se rempliront de blé, les cuves regorgeront de moût et d’huile. Je vous remplacerai les années qu’ont dévorées la sauterelle, le criquet, le grillon et la chenille, ma grande armée que j’avais envoyée contre vous.", ref: "JOËL 2:23-25" },
+{ texte: "Vous mangerez abondamment et vous serez rassasiés, et vous louerez le nom de l’Éternel, votre Dieu, qui aura fait pour vous des prodiges; et mon peuple ne sera jamais dans la confusion. Vous saurez que je suis au milieu d’Israël, que je suis l’Éternel, votre Dieu, et qu’il n’y en a point d’autre; et mon peuple ne sera jamais dans la confusion.", ref: "JOËL 2:26-27" },
+{ texte: "Il restaure mon âme, il me conduit dans les sentiers de la justice, à cause de son nom.", ref: "PSAUME 23:3" },
+{ texte: "Tu diras en ce jour: Je te loue, ô Éternel! Car tu as été irrité contre moi; ta colère s’est apaisée, et tu m’as consolé. Voici, Dieu est ma délivrance, je serai plein de confiance, et je ne craindrai rien; car l’Éternel, l’Éternel est ma force et le sujet de mes louanges; c’est lui qui m’a sauvé. Vous puiserez de l’eau avec joie aux sources du salut.", ref: "ESAÏE 12:1-3" },
+{ texte: "Tes portes seront toujours ouvertes, elles ne se fermeront ni jour ni nuit, afin qu’on y apporte les trésors des nations et leurs rois conduits en triomphe.", ref: "ESAÏE 60:11" },
+{ texte: "L’Éternel est ma force et le sujet de mes louanges; il est devenu mon salut.", ref: "EXODE 15:2" },
+{ texte: "J’établirai mon alliance entre moi et toi, et je te multiplierai à l’infini.", ref: "GENÈSE 17:2" },
+{ texte: "L’Éternel intervint pour Sara, comme il l’avait dit, et il accomplit pour elle ce qu’il avait promis.", ref: "GENÈSE 21:1" },
+{ texte: "Que Dieu te donne de la rosée du ciel et de la graisse de la terre, du blé et du vin en abondance!", ref: "GENÈSE 27:28" },
+{ texte: "Car je hais la répudiation, dit l’Éternel, le Dieu d’Israël, et celui qui couvre de violence son vêtement, dit l’Éternel des armées. Gardez donc vos esprits, et ne soyez pas infidèles!", ref: "MALACHIE 2:16" },
+{ texte: "Les fils de tes oppresseurs viendront s’humilier devant toi, et tous ceux qui te méprisaient se prosterneront à tes pieds; ils t’appelleront ville de l’Éternel, Sion du Saint d’Israël.", ref: "ESAÏE 60:14" },
+{ texte: "Au lieu d’être délaissée et haïe, personne ne passant plus par toi, je ferai de toi un sujet d’éternelle gloire, un sujet de joie de génération en génération.", ref: "ESAÏE 60:15" },
+{ texte: "Tu suceras le lait des nations, tu suceras la mamelle des rois; et tu sauras que je suis l’Éternel, ton sauveur, ton rédempteur, le puissant de Jacob.", ref: "ESAÏE 60:16" },
+{ texte: "Le Dieu de toute grâce, qui vous a appelés en Jésus-Christ à sa gloire éternelle, vous perfectionnera lui-même, vous affermira, vous fortifiera, vous rendra inébranlables, après que vous aurez souffert un peu de temps.", ref: "1 PIERRE 5:10" },
+{ texte: "Car la grâce de Dieu, source de salut pour tous les hommes, a été manifestée. Elle nous enseigne à renoncer à l’impiété et aux convoitises mondaines, et à vivre dans le siècle présent selon la sagesse, la justice et la piété.", ref: "TITE 2:11-12" },
+{ texte: "Cependant l’Éternel désire vous faire grâce, et il se lèvera pour vous faire miséricorde; car l’Éternel est un Dieu juste: heureux tous ceux qui espèrent en lui!", ref: "ESAÏE 30:18" },
+{ texte: "Le plus petit deviendra un millier, et le moindre une nation puissante. Moi, l’Éternel, je hâterai ces choses en leur temps.", ref: "ESAÏE 60:22" },
+{ texte: "Au lieu de l’airain je ferai venir de l’or, au lieu du fer je ferai venir de l’argent, au lieu du bois de l’airain, et au lieu des pierres du fer; je mettrai la paix pour gouverneur, et la justice pour dominateur.", ref: "ESAÏE 60:17" },
+{ texte: "Réjouissez-vous en espérance. Soyez patients dans la tribulation. Persévérez dans la prière.", ref: "ROMAINS 12:12" },
+{ texte: "Que l’impudicité, aucune espèce d’impureté, et la cupidité, ne soient pas même nommées parmi vous, comme il convient à des saints. Qu’on n’entende ni paroles déshonnêtes, ni propos insensés, ni plaisanteries, choses qui sont inconvenantes; mais plutôt des actions de grâces. Car, sachez-le bien, aucun impudique, ou impur, ou cupide, c’est-à-dire idolâtre, n’a d’héritage dans le royaume de Christ et de Dieu.", ref: "ÉPHÉSIENS 5:3-5" },
+{ texte: "Tu acquerras grâce et bon sens, aux yeux de Dieu et des hommes. Confie-toi de tout ton cœur à l’Éternel, et ne t’appuie pas sur ta sagesse.", ref: "PROVERBES 3:4-5" },
+{ texte: "Reconnais-le dans toutes tes voies, et il aplanira tes sentiers. Ne sois point sage à tes propres yeux, crains l’Éternel, et détourne-toi du mal.", ref: "PROVERBES 3:6-7" },
+{ texte: "On n’entendra plus parler de violence dans ton pays, ni de ravages ni de ruines dans ton territoire; tu donneras à tes murailles le nom de salut, et à tes portes celui de louange. Le soleil ne sera plus ta lumière pendant le jour, et la clarté de la lune ne t’éclairera plus; mais l’Éternel sera ta lumière à toujours, ton Dieu sera ta gloire.", ref: "ESAÏE 60:18-19" },
+{ texte: "Honore l’Éternel avec tes biens, et avec les prémices de tout ton revenu: alors tes greniers seront remplis d’abondance, et tes cuves regorgeront de moût.", ref: "PROVERBES 3:9-10" },
+{ texte: "Mon fils, sois attentif à mes paroles, prête l’oreille à mes discours. Qu’ils ne s’éloignent pas de tes yeux; garde-les dans le fond de ton cœur; car c’est la vie pour ceux qui les trouvent, c’est la santé pour tout leur corps.", ref: "PROVERBES 4:20-22" },
+{ texte: "Ne livrez pas vos membres au péché, comme des instruments d’iniquité; mais donnez-vous vous-mêmes à Dieu, comme étant de morts que vous êtes devenus vivants, et offrez à Dieu vos membres comme des instruments de justice.", ref: "ROMAINS 6:13" },
+{ texte: "Ne savez-vous pas que ceux qui courent dans le stade courent tous, mais qu’un seul remporte le prix? Courez de manière à le remporter. Tous ceux qui combattent s’imposent toute espèce d’abstinences, et ils le font pour obtenir une couronne corruptible; mais nous, faisons-le pour une couronne incorruptible. Moi donc, je cours, non pas comme à l’aventure; je frappe, non pas comme battant l’air. Mais je traite durement mon corps et je le tiens assujetti, de peur d’être moi-même rejeté, après avoir prêché aux autres.", ref: "1 CORINTHIENS 9:24-27" },
+{ texte: "Comme des enfants obéissants, ne vous conformez pas aux convoitises que vous aviez autrefois, quand vous étiez dans l’ignorance. Mais, puisque celui qui vous a appelés est saint, vous aussi soyez saints dans toute votre conduite, selon qu’il est écrit: Vous serez saints, car je suis saint.", ref: "1 PIERRE 1:14-16" },
+{ texte: "Ceux qui sèment avec larmes moissonneront avec chants d’allégresse.", ref: "PSAUME 126:5" },
+{ texte: "Ainsi les rachetés de l’Éternel retourneront, ils iront à Sion avec des chants de triomphe; et une joie éternelle couronnera leur tête; l’allégresse et la joie s’approcheront, la douleur et les gémissements s’enfuiront.", ref: "ESAÏE 51:11" },
+{ texte: "Ne vous inquiétez de rien; mais en toute chose faites connaître vos besoins à Dieu par des prières et des supplications, avec des actions de grâces. Et la paix de Dieu, qui surpasse toute intelligence, gardera vos cœurs et vos pensées en Jésus-Christ.", ref: "PHILIPPIENS 4:6-7" },
+{ texte: "Je me réjouirai en toi, je chanterai le nom du Très-Haut.", ref: "PSAUME 9:2" },
+{ texte: "Et quoi que vous fassiez, en parole ou en œuvre, faites tout au nom du Seigneur Jésus, en rendant par lui des actions de grâces à Dieu le Père.", ref: "COLOSSIENS 3:17" },
+{ texte: "C’est à cause de votre incrédulité, leur dit Jésus. Je vous le dis en vérité, si vous aviez de la foi comme un grain de sénevé, vous diriez à cette montagne: Transporte-toi d’ici là, et elle se transporterait; rien ne vous serait impossible.", ref: "MATTHIEU 17:20" },
+{ texte: "L’Éternel me répondit, et il dit: Écris la vision, grave-la sur des tables, afin qu’on la lise couramment. Car c’est une prophétie dont le temps est déjà fixé; elle marche vers son terme, et elle ne mentira pas; si elle tarde, attends-la, car elle s’accomplira, elle s’accomplira certainement.", ref: "HABACUC 2:2-3" },
+{ texte: "Car si vous revenez à l’Éternel, vos frères et vos fils trouveront miséricorde auprès de ceux qui les ont emmenés captifs, et ils reviendront dans ce pays; car l’Éternel, votre Dieu, est compatissant et miséricordieux, et il ne détournera pas sa face de vous, si vous revenez à lui.", ref: "2 CHRONIQUES 30:9" },
+{ texte: "L’Éternel est mon berger: je ne manquerai de rien. Il me fait reposer dans de verts pâturages, il me dirige près des eaux paisibles.", ref: "PSAUME 23:1-2" },
+{ texte: "Bénissez ceux qui vous persécutent; bénissez et ne maudissez pas.", ref: "ROMAINS 12:14" },
+{ texte: "Ton soleil ne se couchera plus, et ta lune ne s’obscurcira plus; car l’Éternel sera ta lumière à toujours, et les jours de ton deuil seront terminés.", ref: "ESAÏE 60:20" },
+{ texte: "Mais je vous dis, à vous qui m’écoutez: Aimez vos ennemis, faites du bien à ceux qui vous haïssent, bénissez ceux qui vous maudissent, priez pour ceux qui vous maltraitent.", ref: "LUC 6:27-28" },
+{ texte: "Il restaure mon âme, il me conduit dans les sentiers de la justice, à cause de son nom.", ref: "PSAUME 23:3" },
+{ texte: "Venez et plaidons! dit l’Éternel. Si vos péchés sont comme le cramoisi, ils deviendront blancs comme la neige; s’ils sont rouges comme la pourpre, ils deviendront comme la laine.", ref: "ESAÏE 1:18" },
+{ texte: "Corrigez vos voies et vos œuvres, et vous habiterez dans ce lieu.", ref: "JÉRÉMIE 26:13" },
+{ texte: "Alors Jérémie dit à tous les chefs et à tout le peuple: L’Éternel m’a envoyé pour prophétiser contre cette maison et contre cette ville toutes les paroles que vous avez entendues. Maintenant, corrigez vos voies et vos œuvres, écoutez la voix de l’Éternel, votre Dieu, et l’Éternel se repentira du mal qu’il a prononcé contre vous.", ref: "JÉRÉMIE 26:12-13" },
+{ texte: "Offre à Dieu des actions de grâces, et accomplis tes vœux envers le Très-Haut.", ref: "PSAUME 50:14" },
+{ texte: "O Dieu! crée en moi un cœur pur, renouvelle en moi un esprit bien disposé. Ne me rejette pas loin de ta face, ne me retire pas ton esprit saint. Rends-moi la joie de ton salut, et qu’un esprit de bonne volonté me soutienne!", ref: "PSAUME 51:10-12" },
+{ texte: "Le plus petit deviendra un millier, et le moindre une nation puissante. Moi, l’Éternel, je hâterai ces choses en leur temps.", ref: "ESAÏE 60:22" },
+{ texte: "Toutes les nations vous diront heureux, car vous serez un pays de délices, dit l’Éternel des armées.", ref: "MALACHIE 3:12" },
+{ texte: "Alors ceux qui craignent l’Éternel se parlèrent l’un à l’autre; l’Éternel fut attentif, et il écouta; et un livre de souvenir fut écrit devant lui pour ceux qui craignent l’Éternel et qui honorent son nom. Ils seront à moi, dit l’Éternel des armées, ils m’appartiendront, au jour que je prépare; j’aurai compassion d’eux, comme un homme a compassion de son fils qui le sert.", ref: "MALACHIE 3:16-17" },
+{ texte: "Car je connais les projets que j’ai formés sur vous, dit l’Éternel, projets de paix et non de malheur, afin de vous donner un avenir et de l’espérance.", ref: "JÉRÉMIE 29:11" },
+{ texte: "Je le rassasierai de longs jours, et je lui ferai voir mon salut.", ref: "PSAUME 91:16" },
+{ texte: "Je ferai de toi une grande nation, et je te bénirai; je rendrai ton nom grand, et tu seras une source de bénédiction. Je bénirai ceux qui te béniront, je maudirai ceux qui te maudiront; et toutes les familles de la terre seront bénies en toi.", ref: "GENÈSE 12:2-3" },
+{ texte: "Qu’ils soient confondus, qu’ils périssent, ceux qui en veulent à ma vie! Moi, je louerai toujours, j’espérerai sans cesse en toi.", ref: "PSAUME 71:13-14" },
+{ texte: "Béni sera ton panier et ta huche. Béni sera ton départ et ton arrivée.", ref: "DEUTÉRONOME 28:5-6" },
+{ texte: "Si tu obéis à la voix de l’Éternel, ton Dieu, en observant et en mettant en pratique tous ses commandements que je te prescris aujourd’hui, l’Éternel, ton Dieu, t’élèvera au-dessus de toutes les nations de la terre. Voici toutes les bénédictions qui viendront sur toi et qui t’atteindront, lorsque tu obéiras à la voix de l’Éternel, ton Dieu: Tu seras béni dans la ville, et tu seras béni dans les champs. Le fruit de tes entrailles, le fruit de ton sol, le fruit de tes troupeaux, les portées de ton gros et de ton menu bétail, tout sera béni. Ta corbeille et ta huche seront bénies.", ref: "DEUTÉRONOME 28:1-4" },
+{ texte: "Pour publier l’année de grâce de l’Éternel, et le jour de vengeance de notre Dieu; pour consoler tous les affligés; pour accorder aux affligés de Sion le diadème au lieu de la cendre, l’huile de joie au lieu du deuil, le vêtement de louange au lieu d’un esprit abattu, afin qu’on les appelle des térébinthes de la justice, une plantation de l’Éternel, pour servir à sa gloire.", ref: "ESAÏE 61:2-3" },
+{ texte: "L’Éternel t’établira pour lui un peuple saint, comme il te l’a juré, si tu observes les commandements de l’Éternel, ton Dieu, et si tu marches dans ses voies. Tous les peuples verront que tu es appelé du nom de l’Éternel, et ils te craindront.", ref: "DEUTÉRONOME 28:9-10" },
+{ texte: "Fuyez l’impudicité. Quelque autre péché qu’un homme commette, ce péché est hors du corps; mais celui qui se livre à l’impudicité pèche contre son propre corps. Ne savez-vous pas que votre corps est le temple du Saint-Esprit qui est en vous, que vous avez reçu de Dieu, et que vous ne vous appartenez point à vous-mêmes? Car vous avez été rachetés à un grand prix. Glorifiez donc Dieu dans votre corps et dans votre esprit, qui appartiennent à Dieu.", ref: "1 CORINTHIENS 6:18-20" },
+{ texte: "Pour l’amour de Sion je ne me tairai point, pour l’amour de Jérusalem je ne prendrai point de repos, jusqu’à ce que sa justice paraisse comme l’éclat du jour, et son salut comme une lampe qui brûle. Alors les nations verront ta justice, et tous les rois ta gloire; et l’on t’appellera d’un nom nouveau, que la bouche de l’Éternel déterminera.", ref: "ESAÏE 62:1-2" },
+{ texte: "L’Éternel l’a juré par sa droite et par son bras puissant: Je ne donnerai plus ton blé pour nourriture à tes ennemis, et les fils de l’étranger ne boiront plus ton vin, le produit de tes labeurs; mais ceux qui auront amassé le blé le mangeront, et loueront l’Éternel; et ceux qui auront récolté le vin le boiront dans les parvis de mon sanctuaire.", ref: "ESAÏE 62:8-9" },
+{ texte: "En ce jour-là, on dira à Jérusalem: Ne crains rien! Sion, que tes mains ne s’affaiblissent pas! L’Éternel, ton Dieu, est au milieu de toi, comme un héros qui sauve; il fera de toi sa plus grande joie; il gardera le silence dans son amour; il se réjouira à ton sujet avec des cris de joie.", ref: "SOPHONIE 3:16-17" },
+{ texte: "Celui qui a pitié du pauvre prête à l’Éternel, qui lui rendra selon son œuvre.", ref: "PROVERBES 19:17" },
+{ texte: "Garde et écoute toutes ces choses que je te commande, afin que tu sois heureux, toi et tes enfants après toi, à jamais, en faisant ce qui est bien et droit aux yeux de l’Éternel, ton Dieu.", ref: "DEUTÉRONOME 12:28" },
+{ texte: "Je te donnerai des trésors cachés, des richesses enfouies, afin que tu saches que je suis l’Éternel, qui t’appelle par ton nom, le Dieu d’Israël.", ref: "ESAÏE 45:3" },
+{ texte: "Proclame encore ceci: Ainsi parle l’Éternel des armées: Mes villes regorgeront encore de biens; l’Éternel consolera encore Sion, il choisira encore Jérusalem.", ref: "ZACHARIE 1:17" },
+{ texte: "Car ton créateur est ton époux: l’Éternel des armées est son nom; et ton rédempteur est le Saint d’Israël: il se nomme Dieu de toute la terre. Car l’Éternel t’a appelée comme une femme délaissée et au cœur attristé, comme une épouse de la jeunesse qui a été répudiée, dit ton Dieu. Quelques instants je t’avais abandonnée, mais avec une grande affection je t’accueillerai. Dans un instant de colère, je t’avais un moment caché ma face; mais avec un amour éternel j’aurai compassion de toi, dit ton rédempteur, l’Éternel.", ref: "ESAÏE 54:5-8" },
+{ texte: "Ainsi parle l’Éternel: Retiens tes pleurs, retiens les larmes de tes yeux; car il y aura un salaire pour ton travail, dit l’Éternel; ils reviendront du pays de l’ennemi. Il y a de l’espérance pour ton avenir, dit l’Éternel; tes enfants reviendront dans leur territoire.", ref: "JÉRÉMIE 31:16-17" },
+{ texte: "C’est pourquoi ainsi parle l’Éternel: Si tu te repens, je te rétablirai, et tu te tiendras devant moi; si tu sépares ce qui est précieux de ce qui est vil, tu seras comme ma bouche. Ils reviendront à toi, et ce ne sera pas à toi de revenir vers eux.", ref: "JÉRÉMIE 15:19" },
+{ texte: "Celui qui réfléchit sur les choses trouve le bonheur, et celui qui se confie en l’Éternel est heureux.", ref: "PROVERBES 16:20" },
+{ texte: "S’ils obéissent et se soumettent, ils finiront leurs jours dans le bonheur, leurs années dans la joie. Mais s’ils n’obéissent pas, ils périront par le glaive, ils mourront dans leur ignorance.", ref: "JOB 36:11-12" },
+{ texte: "Et vous verrez de nouveau la différence entre le juste et le méchant, entre celui qui sert Dieu et celui qui ne le sert pas.", ref: "MALACHIE 3:18" },
+{ texte: "Sachant que vous recevrez du Seigneur l’héritage pour récompense. Servez Christ, le Seigneur.", ref: "COLOSSIENS 3:24" },
+{ texte: "Ne rendez point mal pour mal, ou injure pour injure; bénissez, au contraire, car c’est à cela que vous avez été appelés, afin d’hériter la bénédiction.", ref: "1 PIERRE 3:9" },
+{ texte: "Je te prescris aujourd’hui d’aimer l’Éternel, ton Dieu, de marcher dans ses voies, d’observer ses commandements, ses lois et ses ordonnances, afin que tu vives et que tu multiplies, et que l’Éternel, ton Dieu, te bénisse dans le pays dont tu vas entrer en possession.", ref: "DEUTÉRONOME 30:16" },
+{ texte: "Au lieu de votre opprobre, vous aurez une double portion; au lieu de l’ignominie, vous serez dans l’allégresse de votre partage: ainsi vous posséderez deux fois plus dans votre pays, et vous aurez une joie éternelle.", ref: "ESAÏE 61:7" },
+{ texte: "Nous savons, du reste, que toutes choses concourent au bien de ceux qui aiment Dieu, de ceux qui sont appelés selon son dessein.", ref: "ROMAINS 8:28" },
+{ texte: "Je ferai de toi une grande nation, et je te bénirai; je rendrai ton nom grand, et tu seras une source de bénédiction.", ref: "GENÈSE 12:2" },
+{ texte: "Que le Dieu de paix vous sanctifie lui-même tout entiers, et que tout votre être, l’esprit, l’âme et le corps, soit conservé irrépréhensible, lors de l’avènement de notre Seigneur Jésus-Christ! Celui qui vous a appelés est fidèle, et c’est lui qui le fera.", ref: "1 THESSALONICIENS 5:23-24" },
+{ texte: "Alors quiconque invoquera le nom de l’Éternel sera sauvé; le salut sera sur la montagne de Sion et à Jérusalem, comme a dit l’Éternel, et parmi les survivants que l’Éternel appellera.", ref: "JOËL 2:32" },
+{ texte: "Béni sera ton panier et ta huche. Béni sera ton départ et ton arrivée. L’Éternel te donnera la victoire sur tes ennemis qui s’élèveront contre toi; ils sortiront contre toi par un seul chemin, et ils s’enfuiront devant toi par sept chemins.", ref: "DEUTÉRONOME 28:5-7" },
+{ texte: "Craignez l’Éternel, et servez-le fidèlement de tout votre cœur; car voyez quelles grandes choses il a faites en votre faveur.", ref: "1 SAMUEL 12:24" },
+{ texte: "Voici, Dieu est ma délivrance, je serai plein de confiance, et je ne craindrai rien; car l’Éternel, l’Éternel est ma force et le sujet de mes louanges; c’est lui qui m’a sauvé. Vous puiserez de l’eau avec joie aux sources du salut.", ref: "ESAÏE 12:2-3" },
+{ texte: "Car l’Éternel, votre Dieu, marche avec vous, pour combattre vos ennemis, pour vous sauver.", ref: "DEUTÉRONOME 20:4" },
+{ texte: "Je bénirai ceux qui te béniront, et je maudirai ceux qui te maudiront; et toutes les familles de la terre seront bénies en toi.", ref: "GENÈSE 12:3" },
+{ texte: "Isaac sema dans ce pays, et il recueillit cette année le centuple; car l’Éternel le bénit. Cet homme devint riche, et il alla s’enrichissant de plus en plus, jusqu’à ce qu’il devint fort riche.", ref: "GENÈSE 26:12-13" },
+{ texte: "L’Éternel lui apparut pendant la nuit, et dit: Je suis le Dieu d’Abraham, ton père; ne crains point, car je suis avec toi; je te bénirai et je multiplierai ta postérité, à cause d’Abraham, mon serviteur.", ref: "GENÈSE 26:24" },
+{ texte: "Mais ceux qui se confient en l’Éternel renouvellent leur force. Ils prennent leur vol comme les aigles; ils courent, et ne se lassent point; ils marchent, et ne se fatiguent point.", ref: "ESAÏE 40:31" },
+{ texte: "Cessez de vous confier en l’homme, dans les narines duquel il n’y a qu’un souffle: car de quelle valeur est-il?", ref: "ESAÏE 2:22" },
+{ texte: "J’ai été irréprochable envers lui, et je me suis gardé de mon iniquité; aussi l’Éternel m’a rendu selon ma justice, selon la pureté de mes mains devant ses yeux.", ref: "PSAUME 18:23-24" },
+{ texte: "Je te conseille d’acheter de moi de l’or éprouvé par le feu, afin que tu deviennes riche; et des vêtements blancs, afin que tu sois vêtu et que la honte de ta nudité ne paraisse pas; et un collyre pour oindre tes yeux, afin que tu voies.", ref: "APOCALYPSE 3:18" },
+{ texte: "Je te cherche de tout mon cœur: ne me laisse pas égarer loin de tes commandements! Je serre ta parole dans mon cœur, afin de ne pas pécher contre toi.", ref: "PSAUME 119:10-11" },
+{ texte: "L’Éternel ordonnera à la bénédiction d’être avec toi dans tes greniers et dans toutes tes entreprises. Il te bénira dans le pays que l’Éternel, ton Dieu, te donne.", ref: "DEUTÉRONOME 28:8" },
+{ texte: "Voici, l’œil de l’Éternel est sur ceux qui le craignent, sur ceux qui espèrent en sa bonté.", ref: "PSAUME 33:18" },
+{ texte: "Voici, Dieu est ma délivrance, je serai plein de confiance, et je ne craindrai rien; car l’Éternel, l’Éternel est ma force et le sujet de mes louanges; c’est lui qui m’a sauvé.", ref: "ESAÏE 12:2" },
+{ texte: "Il m’a retiré de la fosse de destruction, du bourbier fangeux; il a dressé mes pieds sur le roc, il a affermi mes pas. Il a mis dans ma bouche un cantique nouveau, une louange à notre Dieu; beaucoup l’ont vu, et ont eu de la crainte, et se sont confiés en l’Éternel.", ref: "PSAUME 40:2-3" },
+{ texte: "En ce jour l’on dira: Voici, c’est notre Dieu, en qui nous avons espéré, et c’est lui qui nous sauve; c’est l’Éternel, en qui nous avons espéré; soyons dans l’allégresse et réjouissons-nous de son salut!", ref: "ESAÏE 25:9" },
+{ texte: "Que votre cœur ne se trouble point. Croyez en Dieu, et croyez en moi. Il y a plusieurs demeures dans la maison de mon Père. Si cela n’était pas, je vous l’aurais dit. Je vais vous préparer une place. Et, lorsque je m’en serai allé, et que je vous aurai préparé une place, je reviendrai, et je vous prendrai avec moi, afin que là où je suis vous y soyez aussi.", ref: "JEAN 14:1-3" },
+{ texte: "L’Éternel est ma force et mon bouclier; mon cœur se confie en lui, et je suis secouru; j’ai eu de l’allégresse, et je le loue par mes chants.", ref: "PSAUME 28:7" },
+{ texte: "N’abandonnez donc pas votre assurance, qui est une source d’une grande rémunération. Car vous avez besoin de persévérance, afin qu’après avoir accompli la volonté de Dieu, vous obteniez ce qui vous est promis.", ref: "HEBREUX 10:35-36" },
+{ texte: "Heureux l’homme qui supporte patiemment la tentation; car, après avoir été éprouvé, il recevra la couronne de vie que le Seigneur a promise à ceux qui l’aiment.", ref: "JACQUES 1:12" },
+{ texte: "Je te rendrai fécond à l’extrême; je ferai de toi des nations, et des rois sortiront de toi.", ref: "GENÈSE 17:6" },
+{ texte: "Voici, nous disons bienheureux ceux qui ont souffert patiemment. Vous avez entendu parler de la patience de Job, et vous avez vu la fin que le Seigneur lui accorda; car le Seigneur est plein de miséricorde et de compassion.", ref: "JACQUES 5:11" },
+{ texte: "C’est pourquoi je vous dis: Tout ce que vous demanderez en priant, croyez que vous l’avez reçu, et vous le verrez s’accomplir.", ref: "MARC 11:24" },
+{ texte: "Pour toi, homme de Dieu, fuis ces choses, et recherche la justice, la piété, la foi, l’amour, la patience, la douceur.", ref: "1 TIMOTHÉE 6:11" },
+{ texte: "Comment maudirais-je celui que Dieu n’a point maudit? Comment exécrerais-je celui que l’Éternel n’exècre point?", ref: "NOMBRES 23:8" },
+{ texte: "L’Éternel est mon berger: je ne manquerai de rien.", ref: "PSAUME 23:1" },
+{ texte: "Je vous ferai entrer dans le pays que j’ai juré de donner à Abraham, à Isaac et à Jacob; je vous le donnerai en possession. Je suis l’Éternel.", ref: "EXODE 6:8" },
+{ texte: "Toute arme forgée contre toi sera sans effet; et toute langue qui s’élèvera en justice contre toi, tu la condamneras. Tel est l’héritage des serviteurs de l’Éternel, telle est la justice qui leur viendra de moi, dit l’Éternel.", ref: "ESAÏE 54:17" },
+{ texte: "Va, parle à Pharaon, roi d’Égypte, pour qu’il laisse aller les enfants d’Israël hors de son pays.", ref: "EXODE 6:11" },
+{ texte: "Ne les crains point, car je suis avec toi pour te délivrer, dit l’Éternel. Puis l’Éternel étendit sa main, et toucha ma bouche; et l’Éternel me dit: Voici, je mets mes paroles dans ta bouche.", ref: "JÉRÉMIE 1:8-9" },
+{ texte: "Cherchez premièrement le royaume et la justice de Dieu; et toutes ces choses vous seront données par-dessus.", ref: "MATTHIEU 6:33" },
+{ texte: "Ne vous inquiétez de rien; mais en toute chose faites connaître vos besoins à Dieu par des prières et des supplications, avec des actions de grâces. Et la paix de Dieu, qui surpasse toute intelligence, gardera vos cœurs et vos pensées en Jésus-Christ.", ref: "PHILIPPIENS 4:6-7" },
+{ texte: "Je tournerai mes regards vers vous, je vous rendrai féconds, je vous multiplierai, et je maintiendrai mon alliance avec vous.", ref: "LÉVITIQUE 26:9" },
+{ texte: "Joseph est le rejeton d’un arbre fertile, le rejeton d’un arbre fertile près d’une source; les branches s’élèvent au-dessus de la muraille. Ils l’ont provoqué, ils ont lancé des traits; les archers l’ont poursuivi de leur haine. Mais son arc est demeuré ferme, et ses mains ont été fortifiées par les mains du puissant de Jacob: il est ainsi devenu le berger, la pierre d’Israël.", ref: "GENÈSE 49:22-24" },
+{ texte: "C’est l’œuvre du Dieu de ton père, qui t’aidera; c’est l’œuvre du Tout-Puissant, qui te bénira des bénédictions des cieux en haut, des bénédictions des eaux en bas, des bénédictions des mamelles et du sein maternel.", ref: "GENÈSE 49:25" },
+{ texte: "Heureux tout homme qui craint l’Éternel, qui marche dans ses voies! Tu jouis alors du travail de tes mains, tu es heureux, tu prospères.", ref: "PSAUME 128:1-2" },
+{ texte: "Je vous donnerai un cœur nouveau, et je mettrai en vous un esprit nouveau; j’ôterai de votre corps le cœur de pierre, et je vous donnerai un cœur de chair. Je mettrai mon esprit en vous, et je ferai en sorte que vous suiviez mes ordonnances, et que vous observiez et pratiquiez mes lois.", ref: "ÉZÉCHIEL 36:26-27" },
+{ texte: "Retenons fermement la profession de notre espérance, car celui qui a fait la promesse est fidèle.", ref: "HEBREUX 10:23" },
+{ texte: "Ne pensez plus aux événements passés, et ne considérez plus ce qui est ancien. Voici, je vais faire une chose nouvelle, sur le point d’arriver: ne la connaîtrez-vous pas? Je mettrai un chemin dans le désert, et des fleuves dans la solitude.", ref: "ESAÏE 43:18-19" },
+{ texte: "Je suis persuadé que celui qui a commencé en vous cette bonne œuvre la rendra parfaite pour le jour de Jésus-Christ.", ref: "PHILIPPIENS 1:6" },
+{ texte: "Si tu es pur et droit, il veillera sur toi, et il rétablira ta demeure dans le bonheur.", ref: "JOB 8:6" },
+{ texte: "Il nous a délivrés de la puissance des ténèbres et nous a transportés dans le royaume de son Fils bien-aimé, en qui nous avons la rédemption, le pardon des péchés.", ref: "COLOSSIENS 1:13-14" },
+{ texte: "J’ai attendu patiemment l’Éternel; et il s’est penché vers moi, il a entendu mes cris. Il m’a retiré de la fosse de destruction, du bourbier fangeux; il a dressé mes pieds sur le roc, il a affermi mes pas. Il a mis dans ma bouche un cantique nouveau, une louange à notre Dieu; beaucoup l’ont vu, et ont eu de la crainte, et se sont confiés en l’Éternel.", ref: "PSAUME 40:1-3" },
+{ texte: "Heureux l’homme qui place en l’Éternel sa confiance, et qui ne se tourne pas vers les hautains et les menteurs.", ref: "PSAUME 40:4" },
+{ texte: "Si mon peuple sur qui est invoqué mon nom s’humilie, prie, et cherche ma face, et s’il se détourne de ses mauvaises voies, je l’exaucerai des cieux, je lui pardonnerai son péché, et je guérirai son pays.", ref: "2 CHRONIQUES 7:14" },
+{ texte: "Je te rétablirai encore, et tu seras rétablie, vierge d’Israël! Tu auras encore tes tambourins pour parure, et tu sortiras au milieu des danses joyeuses.", ref: "JÉRÉMIE 31:4" },
+{ texte: "Ne vous conformez pas au siècle présent, mais soyez transformés par le renouvellement de l’intelligence, afin que vous discerniez quelle est la volonté de Dieu, ce qui est bon, agréable et parfait.", ref: "ROMAINS 12:2" },
+{ texte: "Je fortifierai la maison de Juda, et je sauverai la maison de Joseph; je les ramènerai, car j’ai compassion d’eux, et ils seront comme si je ne les avais pas rejetés; car je suis l’Éternel, leur Dieu, et je les exaucerai.", ref: "ZACHARIE 10:6" },
+{ texte: "Repentez-vous donc et convertissez-vous, pour que vos péchés soient effacés, afin que des temps de rafraîchissement viennent de la part du Seigneur, et qu’il envoie celui qui vous a été destiné, Jésus-Christ.", ref: "ACTES 3:19-20" },
+{ texte: "Voici, Dieu est mon secours, le Seigneur est le soutien de mon âme. Le mal retombera sur mes adversaires; anéantis-les, dans ta fidélité!", ref: "PSAUME 54:6-7" },
+{ texte: "Il envoya sa parole et les guérit, il les fit échapper de la fosse.", ref: "PSAUME 107:20" },
+{ texte: "Vous aviez médité de me faire du mal: Dieu l’a changé en bien, pour accomplir ce qui arrive aujourd’hui, pour sauver la vie à un peuple nombreux.", ref: "GENÈSE 50:20" },
+{ texte: "Car Dieu n’est pas injuste pour oublier votre travail et l’amour que vous avez montré pour son nom, ayant rendu et rendant encore des services aux saints.", ref: "HEBREUX 6:10" },
+{ texte: "Etant pleinement persuadé que ce qu’il promet il peut aussi l’accomplir.", ref: "ROMAINS 4:21" },
+{ texte: "Je vous remplacerai les années qu’ont dévorées la sauterelle, le criquet, le grillon et la chenille, ma grande armée que j’avais envoyée contre vous.", ref: "JOËL 2:25" }
+        ];
+
+        function allerAuTirage() {
+            const nom = document.getElementById('nom').value;
+            if(nom.trim() === "") { alert("Merci de saisir votre nom"); return; }
+            
+            document.getElementById('page-info').style.display = 'none';
+            document.getElementById('page-tirage').style.display = 'block';
+            document.getElementById('bienvenue-text').innerText = "Shalom, " + nom;
+        }
+
+        function tirerVerset() {
+            const hasard = Math.floor(Math.random() * versets.length);
+            const v = versets[hasard];
+            
+            document.getElementById('page-tirage').style.display = 'none';
+            document.getElementById('page-verset').style.display = 'block';
+            document.getElementById('verset-display').innerText = `"${v.texte}"`;
+            document.getElementById('reference-display').innerText = v.ref;
+        }
+    </script>
+</body>
+</html>
